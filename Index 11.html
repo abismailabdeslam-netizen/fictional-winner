@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Système de Gestion de Stock Intégré</title>
+    
+    <!-- ربط Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* ===== كل كود CSS هنا ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            direction: ltr;
+            line-height: 1.6;
+        }
+
+        /* ===== شريط التنقل ===== */
+        .navbar {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 1rem 2rem;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: #2c3e50;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255,255,255,0.2);
+        }
+
+        .nav-tab:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .user-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* ===== المحتوى الرئيسي ===== */
+        .main-content {
+            margin-top: 80px;
+            padding: 2rem;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        /* ===== شريط البحث والإجراءات ===== */
+        .action-bar {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 3rem 0.75rem 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .search-box input:focus {
+            border-color: #3498db;
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+
+        .print-btn {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .print-btn:hover {
+            background: linear-gradient(135deg, #219a52, #27ae60);
+            transform: translateY(-2px);
+        }
+
+        /* ===== نماذج الإضافة ===== */
+        .add-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .add-form h3 {
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 1.5rem;
+            align-items: end;
+        }
+
+        .marketing-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 1.5rem;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input, select, button {
+            padding: 0.75rem 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        /* إضافة نمط للحقول التي بها خطأ */
+        .error-input {
+            border-color: #e74c3c !important;
+            background-color: #fdf2f2 !important;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1) !important;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2980b9, #2573a7);
+            transform: translateY(-2px);
+        }
+
+        /* ===== الجداول ===== */
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .data-table th {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: white;
+            padding: 1.2rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            border: 1px solid #ddd;
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e9ecef;
+            text-align: left;
+            transition: background-color 0.3s ease;
+            border: 1px solid #ddd;
+        }
+
+        .data-table tr:hover {
+            background: #f8fbfe;
+        }
+
+        /* ===== الحقول القابلة للتعديل ===== */
+        .editable {
+            border: 1px dashed #3498db;
+            background: #f8fbfe;
+            padding: 0.6rem;
+            border-radius: 6px;
+            min-width: 100px;
+            transition: all 0.3s ease;
+        }
+
+        .editable:focus {
+            border: 2px solid #3498db;
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        /* ===== أزرار الإجراءات ===== */
+        .btn-action {
+            padding: 0.5rem 0.8rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            margin: 0 0.2rem;
+        }
+
+        .btn-copy {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background: linear-gradient(135deg, #8e44ad, #7d3c98);
+            transform: translateY(-2px);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: translateY(-2px);
+        }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            margin-left: auto;
+        }
+
+        .btn-clear:hover {
+            background: linear-gradient(135deg, #d35400, #ba4a00);
+            transform: translateY(-2px);
+        }
+
+        /* ===== تنسيق صفوف المجاميع ===== */
+        .section-totals {
+            background: linear-gradient(135deg, #e8f5e8, #d4edda);
+            font-weight: 600;
+            color: #155724;
+        }
+
+        .section-totals td {
+            border-top: 2px solid #27ae60;
+            border-bottom: 2px solid #27ae60;
+        }
+
+        .marketing-totals {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            font-weight: 600;
+            color: #856404;
+        }
+
+        .global-totals {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            font-weight: bold;
+        }
+
+        .global-totals td {
+            border-top: 2px solid #3498db;
+            border-bottom: 2px solid #3498db;
+        }
+
+        /* ===== بطاقات الملخص ===== */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .summary-card h3 {
+            color: #7f8c8d;
+            margin-bottom: 1rem;
+        }
+
+        .summary-card .value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        /* ===== نظام تسجيل الدخول ===== */
+        .login-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+        }
+
+        .login-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .login-tab {
+            flex: 1;
+            padding: 0.75rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+
+        .login-tab.active {
+            color: #3498db;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .login-form {
+            display: none;
+        }
+
+        .login-form.active {
+            display: block;
+        }
+
+        .login-btn {
+            width: 100%;
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            background: #357ae8;
+            transform: translateY(-2px);
+        }
+
+        .google-btn {
+            background: #db4437;
+        }
+
+        .google-btn:hover {
+            background: #c23321;
+        }
+
+        .facebook-btn {
+            background: #3b5998;
+        }
+
+        .facebook-btn:hover {
+            background: #2d4373;
+        }
+
+        .social-login {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-login button {
+            flex: 1;
+        }
+
+        .switch-form {
+            text-align: center;
+            margin-top: 1rem;
+            color: #6c757d;
+        }
+
+        .switch-form a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .switch-form a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== نافذة التأكيد ===== */
+        .confirm-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .confirm-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .confirm-box h3 {
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .confirm-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+
+        .confirm-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            min-width: 100px;
+        }
+
+        .confirm-yes {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .confirm-no {
+            background: #95a5a6;
+            color: white;
+        }
+
+        /* ===== تنسيق الفاتورة للطباعة - إصدار محسّن ===== */
+        @media print {
+            /* إعادة تعيين كل العناصر */
+            * {
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                text-shadow: none !important;
+            }
+            
+            /* إخفاء كل العناصر ما عدا محتوى الفاتورة */
+            body * {
+                visibility: hidden;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            /* إظهار قسم التسويق فقط */
+            .tab-content.active,
+            .tab-content.active * {
+                visibility: visible;
+            }
+
+            .tab-content.active {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: white !important;
+                font-family: "Arial", sans-serif !important;
+                font-size: 10pt !important;
+                transform: none !important;
+                overflow: visible !important;
+            }
+
+            /* تحسين الحاوية */
+            .table-container {
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                page-break-inside: auto !important;
+            }
+
+            /* ===== تنسيق الجدول المحسّن - حدود أنحف ومتساوية ===== */
+            .data-table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                font-size: 9pt !important;
+                line-height: 1.1 !important;
+                margin: 0 !important;
+                page-break-inside: auto !important;
+                border: 0.5px solid #000 !important;
+            }
+
+            .data-table th {
+                background: #f0f0f0 !important;
+                color: #000 !important;
+                border: 0.5px solid #000 !important;
+                padding: 4px 3px !important;
+                text-align: center !important;
+                font-weight: bold !important;
+                font-size: 8pt !important;
+                page-break-inside: avoid !important;
+            }
+
+            .data-table td {
+                border: 0.5px solid #000 !important;
+                padding: 3px 2px !important;
+                text-align: center !important;
+                font-size: 8pt !important;
+                page-break-inside: avoid !important;
+            }
+
+            .data-table tr {
+                page-break-inside: avoid !important;
+                page-break-after: auto !important;
+            }
+
+            /* إظهار جميع الصفوف */
+            .data-table tr {
+                display: table-row !important;
+            }
+
+            /* إخفاء عمود الإجراءات في الطباعة */
+            .data-table td:last-child,
+            .data-table th:last-child {
+                display: none !important;
+            }
+
+            /* إخفاء العناصر غير الضرورية */
+            .navbar, .action-bar, .add-form, .btn-action,
+            .summary-cards, .editable, input, .btn-clear,
+            .print-btn, .nav-tabs, .user-controls,
+            .main-content > *:not(.tab-content.active) {
+                display: none !important;
+                visibility: hidden !important;
+            }
+
+            /* ===== رأس الفاتورة المحسّن والمبسط ===== */
+            .invoice-header {
+                display: block !important;
+                visibility: visible !important;
+                text-align: center;
+                margin-bottom: 10px !important;
+                padding-bottom: 5px !important;
+                page-break-after: avoid !important;
+                border-bottom: 1px solid #000 !important;
+            }
+
+            .invoice-title {
+                font-size: 16pt !important;
+                font-weight: 800 !important;
+                margin-bottom: 3px !important;
+                text-transform: uppercase !important;
+            }
+
+            .invoice-subtitle {
+                font-size: 10pt !important;
+                margin-bottom: 5px !important;
+                font-weight: 500 !important;
+            }
+
+            .invoice-info {
+                display: flex !important;
+                justify-content: space-between !important;
+                margin-bottom: 5px !important;
+                font-size: 9pt !important;
+                padding: 0 2px !important;
+                visibility: visible !important;
+            }
+
+            .invoice-info div {
+                width: 50% !important;
+            }
+
+            /* تحسين الهوامش للطباعة */
+            @page {
+                size: A4 portrait;
+                margin: 5mm !important;
+            }
+
+            /* ===== تحسين ظهور صفوف المجاميع ===== */
+            .marketing-totals,
+            .section-totals,
+            .global-totals {
+                display: table-row !important;
+                visibility: visible !important;
+                background: #f0f0f0 !important;
+                font-weight: bold !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            /* حدود أنحف لصفوف المجاميع */
+            .marketing-totals td,
+            .section-totals td,
+            .global-totals td {
+                border: 0.5px solid #000 !important;
+            }
+
+            /* إظهار الحقول القابلة للتعديل كنص عادي */
+            .editable {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                font-size: 8pt !important;
+            }
+
+            /* إظهار القيم الفارغة */
+            .empty-value {
+                color: #000 !important;
+                font-style: normal !important;
+            }
+            
+            /* السماح بتقسيم الجداول الطويلة عبر الصفحات */
+            table {
+                page-break-inside: auto !important;
+            }
+            
+            tr {
+                page-break-inside: avoid !important;
+                page-break-after: auto !important;
+            }
+            
+            thead {
+                display: table-header-group !important;
+            }
+            
+            tfoot {
+                display: table-footer-group !important;
+            }
+            
+            /* ضبط أبعاد الصفحة */
+            body {
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                float: none !important;
+                overflow: visible !important;
+            }
+            
+            /* تقليل حجم الخطوط العامة */
+            * {
+                font-size: 9pt !important;
+                line-height: 1.1 !important;
+            }
+        }
+
+        /* ===== التجاوب للشاشات الصغيرة ===== */
+        @media (max-width: 768px) {
+            .nav-tabs {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .form-grid,
+            .marketing-form {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+
+            .search-box {
+                min-width: auto;
+            }
+
+            .main-content {
+                margin-top: 120px;
+                padding: 1rem;
+            }
+            
+            .section-actions {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .btn-clear {
+                margin-left: 0;
+            }
+
+            .social-login {
+                flex-direction: column;
+            }
+        }
+        
+        /* ===== تنسيق قسم الإجراءات ===== */
+        .section-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-left: auto;
+        }
+        
+        .empty-value {
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        /* ===== رسالة النجاح ===== */
+        .success-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- نافذة تسجيل الدخول -->
+    <div id="loginContainer" class="login-container">
+        <div class="login-box">
+            <div class="login-tabs">
+                <button class="login-tab active" onclick="showLoginForm('login')">Connexion</button>
+                <button class="login-tab" onclick="showLoginForm('register')">Créer un compte</button>
+            </div>
+            
+            <!-- نموذج تسجيل الدخول -->
+            <div id="loginForm" class="login-form active">
+                <h2>Connexion</h2>
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" placeholder="Entrez votre email">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Mot de passe</label>
+                    <input type="password" id="loginPassword" placeholder="Entrez votre mot de passe">
+                </div>
+                <button class="login-btn" onclick="login()">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Se connecter
+                </button>
+                
+                <div class="social-login">
+                    <button class="login-btn google-btn" onclick="loginWithGoogle()">
+                        <i class="fab fa-google"></i>
+                        Google
+                    </button>
+                    <button class="login-btn facebook-btn" onclick="loginWithFacebook()">
+                        <i class="fab fa-facebook-f"></i>
+                        Facebook
+                    </button>
+                </div>
+                
+                <div class="switch-form">
+                    Pas de compte? <a onclick="showLoginForm('register')">Créer un compte</a>
+                </div>
+            </div>
+            
+            <!-- نموذج إنشاء حساب -->
+            <div id="registerForm" class="login-form">
+                <h2>Créer un compte</h2>
+                <div class="form-group">
+                    <label for="registerName">Nom complet</label>
+                    <input type="text" id="registerName" placeholder="Entrez votre nom complet">
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" placeholder="Entrez votre email">
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Mot de passe</label>
+                    <input type="password" id="registerPassword" placeholder="Créez un mot de passe">
+                </div>
+                <div class="form-group">
+                    <label for="registerConfirmPassword">Confirmer le mot de passe</label>
+                    <input type="password" id="registerConfirmPassword" placeholder="Confirmez votre mot de passe">
+                </div>
+                <button class="login-btn" onclick="register()">
+                    <i class="fas fa-user-plus"></i>
+                    Créer un compte
+                </button>
+                
+                <div class="social-login">
+                    <button class="login-btn google-btn" onclick="loginWithGoogle()">
+                        <i class="fab fa-google"></i>
+                        Google
+                    </button>
+                    <button class="login-btn facebook-btn" onclick="loginWithFacebook()">
+                        <i class="fab fa-facebook-f"></i>
+                        Facebook
+                    </button>
+                </div>
+                
+                <div class="switch-form">
+                    Déjà un compte? <a onclick="showLoginForm('login')">Se connecter</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التأكيد -->
+    <div id="confirmModal" class="confirm-modal">
+        <div class="confirm-box">
+            <h3 id="confirmMessage">Êtes-vous sûr de vouloir effectuer cette action?</h3>
+            <div class="confirm-buttons">
+                <button class="confirm-btn confirm-yes" id="confirmYes">Oui</button>
+                <button class="confirm-btn confirm-no" id="confirmNo">Non</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شريط التنقل -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-warehouse"></i> Système de Gestion de Stock
+            </div>
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showTab('home')">
+                    <i class="fas fa-home"></i> Accueil
+                </button>
+                <button class="nav-tab" onclick="showTab('electricity')">
+                    <i class="fas fa-bolt"></i> Électricité
+                </button>
+                <button class="nav-tab" onclick="showTab('peinture')">
+                    <i class="fas fa-paint-roller"></i> Peinture
+                </button>
+                <button class="nav-tab" onclick="showTab('plomberie')">
+                    <i class="fas fa-tools"></i> Plomberie
+                </button>
+                <button class="nav-tab" onclick="showTab('quincaillerie')">
+                    <i class="fas fa-hammer"></i> Quincaillerie
+                </button>
+                <button class="nav-tab" onclick="showTab('marcottage')">
+                    <i class="fas fa-bullhorn"></i> Marcottage
+                </button>
+            </div>
+            <div class="user-controls">
+                <span id="userName">Bienvenue!</span>
+                <button class="nav-tab" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Déconnexion
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        
+        <!-- الصفحة الرئيسية -->
+        <div id="home" class="tab-content active">
+            <div class="action-bar">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="globalSearch" placeholder="Rechercher dans tous les produits..." onkeyup="filterProducts()">
+                </div>
+                <button class="print-btn" onclick="printInvoice('home')">
+                    <i class="fas fa-print"></i> Imprimer Facture
+                </button>
+            </div>
+
+            <div class="table-container">
+                <div class="invoice-header" style="display: none;">
+                    <div class="invoice-title">LISTE DES PRODUITS</div>
+                    <div class="invoice-info">
+                        <div><strong>Date:</strong> <span class="invoice-date"></span></div>
+                    </div>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Section</th>
+                            <th>Produit</th>
+                            <th>Prix d'achat (DZD)</th>
+                            <th>Prix de vente (DZD)</th>
+                            <th>Quantité</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allProductsTable">
+                        <!-- جميع المنتجات تظهر هنا -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- قسم الكهرباء -->
+        <div id="electricity" class="tab-content">
+            <div class="action-bar">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="searchElectricity" placeholder="Rechercher dans la section Électricité..." onkeyup="filterSection('electricity')">
+                </div>
+                <button class="print-btn" onclick="printInvoice('electricity')">
+                    <i class="fas fa-print"></i> Imprimer Facture
+                </button>
+            </div>
+
+            <div class="add-form">
+                <h3><i class="fas fa-plus"></i> Ajouter un nouveau produit à Électricité</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Produit</label>
+                        <input type="text" id="electricityName" placeholder="Entrez le nom du produit" onkeypress="handleEnter(event, 'electricityBuyPrice')">
+                    </div>
+                    <div class="form-group">
+                        <label>Prix d'achat (DZD)</label>
+                        <input type="number" id="electricityBuyPrice" placeholder="Prix d'achat" step="0.01" min="0" onkeypress="handleEnter(event, 'electricitySellPrice')">
+                    </div>
+                    <div class="form-group">
+                        <label>Prix de vente (DZD)</label>
+                        <input type="number" id="electricitySellPrice" placeholder="Prix de vente" step="0.01" min="0" onkeypress="handleEnter(event, 'electricityQuantity')">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantité</label>
+                        <input type="number" id="electricityQuantity" placeholder="Quantité" min="0" onkeypress="handleEnter(event, 'addProduct-electricity')">
+                    </div>
+                    <button class="btn-primary" onclick="addProduct('electricity')">
+                        <i class="fas fa-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="invoice-header" style="display: none;">
+                    <div class="invoice-title">LISTE ÉLECTRICITÉ</div>
+                    <div class="invoice-info">
+                        <div><strong>Date:</strong> <span class="invoice-date"></span></div>
+                    </div>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Produit</th>
+                            <th>Prix d'achat (DZD)</th>
+                            <th>Prix de vente (DZD)</th>
+                            <th>Quantité</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="electricityTable">
+                        <!-- منتجات الكهرباء تظهر هنا -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- قسم صباغة -->
+        <div id="peinture" class="tab-content">
+            <div class="action-bar">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="searchPeinture" placeholder="Rechercher dans la section Peinture..." onkeyup="filterSection('peinture')">
+                </div>
+                <button class="print-btn" onclick="printInvoice('peinture')">
+                    <i class="fas fa-print"></i> Imprimer Facture
+                </button>
+            </div>
+
+            <div class="add-form">
+                <h3><i class="fas fa-plus"></i> Ajouter un nouveau produit à Peinture</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Produit</label>
+                        <input type="text" id="peintureName" placeholder="Entrez le nom du produit" onkeypress="handleEnter(event, 'peintureBuyPrice')">
+                    </div>
+                    <div class="form-group">
+                        <label>Prix d'achat (DZD)</label>
+                        <input type="number" id="peintureBuyPrice" placeholder="Prix d'achat" step="0.01" min="0" onkeypress="handleEnter(event, 'peintureSellPrice')">
+                    </div>
+                    <div class="form-group">
+                        <label>Prix de vente (DZD)</label>
+                        <input type="number" id="peintureSellPrice" placeholder="Prix de vente" step="0.01" min="0" onkeypress="handleEnter(event, 'peintureQuantity')">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantité</label>
+                        <input type="number" id="peintureQuantity" placeholder="Quantité" min="0" onkeypress="handleEnter(event, 'addProduct-peinture')">
+                    </div>
+                    <button class="btn-primary" onclick="addProduct('peinture')">
+                        <i class="fas fa-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="invoice-header" style="display: none;">
+                    <div class="invoice-title">LISTE PEINTURE</div>
+                    <div class="invoice-info">
+                        <div><strong>Date:</strong> <span class="invoice-date"></span></div>
+                    </div>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Produit</th>
+                            <th>Prix d'achat (DZD)</th>
+                            <th>Prix de vente (DZD)</th>
+                            <th>Quantité</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="peintureTable">
+                        <!-- منتجات الصباغة تظهر هنا -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- قسم الترصيص -->
+        <div id="plomberie" class="tab-content">
+            <div class="action-bar">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="searchPlomberie" placeholder="Rechercher dans la section Plomberie..." onkeyup="filterSection('plomberie')">
+                </div>
+                <button class="print-btn" onclick="printInvoice('plomberie')">
+                    <i class="fas fa-print"></i> Imprimer Facture
+                </button>
+            </div>
+
+            <div class="add-form">
+                <h3><i class="fas fa-plus"></i> Ajouter un nouveau produit à Plomberie</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Produit</label>
+                        <input type="text" id="plomberieName" placeholder="Entrez le nom du produit" onkeypress="handleEnter(event, 'plomberieBuyPrice')">
+                    </div>
+                    <div class="form-group">
+                        <label>Prix d'achat (DZD)</label>
+                        <input type="number" id="plomberieBuyPrice" placeholder="Prix d'achat" step="0.01" min="0" onkeypress="handleEnter(event, 'plomberieSellPrice')">
+                    </div>
+                    <div class="form-group">
+                        <label>Prix de vente (DZD)</label>
+                        <input type="number" id="plomberieSellPrice" placeholder="Prix de vente" step="0.01" min="0" onkeypress="handleEnter(event, 'plomberieQuantity')">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantité</label>
+                        <input type="number" id="plomberieQuantity" placeholder="Quantité" min="0" onkeypress="handleEnter(event, 'addProduct-plomberie')">
+                    </div>
+                    <button class="btn-primary" onclick="addProduct('plomberie')">
+                        <i class="fas fa-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="invoice-header" style="display: none;">
+                    <div class="invoice-title">LISTE PLOMBERIE</div>
+                    <div class="invoice-info">
+                        <div><strong>Date:</strong> <span class="invoice-date"></span></div>
+                    </div>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Produit</th>
+                            <th>Prix d'achat (DZD)</th>
+                            <th>Prix de vente (DZD)</th>
+                            <th>Quantité</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="plomberieTable">
+                        <!-- منتجات الترصيص تظهر هنا -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- قسم العقاقير -->
+        <div id="quincaillerie" class="tab-content">
+            <div class="action-bar">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="searchQuincaillerie" placeholder="Rechercher dans la section Quincaillerie..." onkeyup="filterSection('quincaillerie')">
+                </div>
+                <button class="print-btn" onclick="printInvoice('quincaillerie')">
+                    <i class="fas fa-print"></i> Imprimer Facture
+                </button>
+            </div>
+
+            <div class="add-form">
+                <h3><i class="fas fa-plus"></i> Ajouter un nouveau produit à Quincaillerie</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Produit</label>
+                        <input type="text" id="quincaillerieName" placeholder="Entrez le nom du produit" onkeypress="handleEnter(event, 'quincaillerieBuyPrice')">
+                    </div>
+                    <div class="form-group">
+                        <label>Prix d'achat (DZD)</label>
+                        <input type="number" id="quincaillerieBuyPrice" placeholder="Prix d'achat" step="0.01" min="0" onkeypress="handleEnter(event, 'quincaillerieSellPrice')">
+                    </div>
+                    <div class="form-group">
+                        <label>Prix de vente (DZD)</label>
+                        <input type="number" id="quincaillerieSellPrice" placeholder="Prix de vente" step="0.01" min="0" onkeypress="handleEnter(event, 'quincaillerieQuantity')">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantité</label>
+                        <input type="number" id="quincaillerieQuantity" placeholder="Quantité" min="0" onkeypress="handleEnter(event, 'addProduct-quincaillerie')">
+                    </div>
+                    <button class="btn-primary" onclick="addProduct('quincaillerie')">
+                        <i class="fas fa-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="invoice-header" style="display: none;">
+                    <div class="invoice-title">LISTE QUINCAILLERIE</div>
+                    <div class="invoice-info">
+                        <div><strong>Date:</strong> <span class="invoice-date"></span></div>
+                    </div>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Produit</th>
+                            <th>Prix d'achat (DZD)</th>
+                            <th>Prix de vente (DZD)</th>
+                            <th>Quantité</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="quincaillerieTable">
+                        <!-- منتجات العقاقير تظهر هنا -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- صفحة التسويق -->
+        <div id="marcottage" class="tab-content">
+            <div class="action-bar">
+                <h3><i class="fas fa-bullhorn"></i> Page Marcottage</h3>
+                <div class="section-actions">
+                    <button class="print-btn" onclick="printInvoice('marcottage')">
+                        <i class="fas fa-print"></i> Imprimer Facture
+                    </button>
+                    <button class="btn-clear" onclick="confirmClearMarketing()">
+                        <i class="fas fa-trash-alt"></i> Nouvelle Liste
+                    </button>
+                </div>
+            </div>
+
+            <div class="add-form">
+                <h4>Ajouter un produit à Marcottage</h4>
+                <div class="marketing-form">
+                    <div class="form-group">
+                        <label>Produit</label>
+                        <input type="text" id="marcottageName" placeholder="Produit" onkeypress="handleEnter(event, 'marcottageQuantity')">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantité</label>
+                        <input type="number" id="marcottageQuantity" placeholder="Quantité" min="0" onkeypress="handleEnter(event, 'marcottagePrice')">
+                    </div>
+                    <div class="form-group">
+                        <label>Prix H.T. (DZD)</label>
+                        <input type="number" id="marcottagePrice" placeholder="Prix H.T." step="0.01" min="0" onkeypress="handleEnter(event, 'addMarketingProduct')">
+                    </div>
+                    <button class="btn-primary" onclick="addMarketingProduct()">
+                        <i class="fas fa-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="invoice-header" style="display: none;">
+                    <div class="invoice-title">LISTE DE MARKETING</div>
+                    <div class="invoice-info">
+                        <div><strong>Date:</strong> <span class="invoice-date"></span></div>
+                    </div>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Designation</th>
+                            <th>Qte</th>
+                            <th>Prix H.T.</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="marcottageTable">
+                        <!-- منتجات التسويق تظهر هنا -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ملخص المخزون -->
+        <div class="summary-cards">
+            <div class="summary-card">
+                <h3>Total des produits</h3>
+                <div class="value" id="totalProducts">0</div>
+            </div>
+            <div class="summary-card">
+                <h3>Valeur totale</h3>
+                <div class="value" id="totalValue">0 DZD</div>
+            </div>
+            <div class="summary-card">
+                <h3>Sections de stock</h3>
+                <div class="value" id="totalSections">5</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== كل كود JavaScript هنا =====
+        
+        // ===== نظام التبويبات =====
+        function showTab(tabName) {
+            // إخفاء جميع المحتويات
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // إزالة النشاط من جميع الأزرار
+            document.querySelectorAll('.nav-tab').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // إظهار المحتوى المحدد
+            const targetTab = document.getElementById(tabName);
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+            
+            // تفعيل الزر المحدد
+            const targetButton = document.querySelector(`[onclick="showTab('${tabName}')"]`);
+            if (targetButton) {
+                targetButton.classList.add('active');
+            }
+
+            // تحديث البيانات إذا كان التطبيق جاهزاً
+            if (typeof app !== 'undefined' && tabName === 'home') {
+                app.renderAllProducts();
+            }
+        }
+
+        // ===== نظام تسجيل الدخول =====
+        function showLoginForm(formType) {
+            // تحديث التبويبات
+            document.querySelectorAll('.login-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.login-form').forEach(form => {
+                form.classList.remove('active');
+            });
+            
+            if (formType === 'login') {
+                document.querySelector('[onclick="showLoginForm(\'login\')"]').classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelector('[onclick="showLoginForm(\'register\')"]').classList.add('active');
+                document.getElementById('registerForm').classList.add('active');
+            }
+        }
+
+        // ===== دالة التنقل بين الحقول بـ Enter =====
+        function handleEnter(event, nextFieldId) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                if (nextFieldId === 'addMarketingProduct') {
+                    addMarketingProduct();
+                } else if (nextFieldId.startsWith('addProduct-')) {
+                    const section = nextFieldId.split('-')[1];
+                    addProduct(section);
+                } else {
+                    const nextField = document.getElementById(nextFieldId);
+                    if (nextField) {
+                        nextField.focus();
+                    }
+                }
+            }
+        }
+
+        // ===== تطبيق إدارة المخزون المتكامل =====
+        class InventoryApp {
+            constructor() {
+                this.sections = ['electricity', 'peinture', 'plomberie', 'quincaillerie'];
+                this.currentUser = this.loadCurrentUser();
+                this.marketingProducts = this.loadMarketingProducts();
+                this.allProducts = [];
+                this.confirmCallback = null;
+                this.users = this.loadUsers();
+            }
+
+            init() {
+                this.checkAuth();
+                this.loadAllProducts();
+                this.displayUserInfo();
+                this.renderAllSections();
+                this.renderMarketingSection();
+                this.updateSummary();
+                this.setupEventListeners();
+            }
+
+            // نظام المصادقة
+            checkAuth() {
+                if (!this.currentUser || !this.currentUser.email) {
+                    document.getElementById('loginContainer').style.display = 'flex';
+                } else {
+                    document.getElementById('loginContainer').style.display = 'none';
+                }
+            }
+
+            loadCurrentUser() {
+                return JSON.parse(localStorage.getItem('currentUser')) || { name: 'Visiteur' };
+            }
+
+            saveCurrentUser(user) {
+                localStorage.setItem('currentUser', JSON.stringify(user));
+            }
+
+            loadUsers() {
+                return JSON.parse(localStorage.getItem('users')) || [];
+            }
+
+            saveUsers() {
+                localStorage.setItem('users', JSON.stringify(this.users));
+            }
+
+            displayUserInfo() {
+                const userNameElement = document.getElementById('userName');
+                if (userNameElement && this.currentUser) {
+                    userNameElement.textContent = `Bienvenue, ${this.currentUser.name}`;
+                }
+            }
+
+            // إدارة المنتجات
+            loadSectionProducts(section) {
+                const products = JSON.parse(localStorage.getItem(`products_${section}`)) || [];
+                // ترتيب المنتجات أبجدياً
+                return products.sort((a, b) => a.name.localeCompare(b.name));
+            }
+
+            saveSectionProducts(section, products) {
+                // ترتيب المنتجات قبل الحفظ
+                const sortedProducts = products.sort((a, b) => a.name.localeCompare(b.name));
+                localStorage.setItem(`products_${section}`, JSON.stringify(sortedProducts));
+            }
+
+            loadAllProducts() {
+                this.allProducts = [];
+                this.sections.forEach(section => {
+                    const sectionProducts = this.loadSectionProducts(section);
+                    sectionProducts.forEach(product => {
+                        this.allProducts.push({
+                            ...product,
+                            section: section
+                        });
+                    });
+                });
+                // ترتيب جميع المنتجات أبجدياً
+                this.allProducts.sort((a, b) => a.name.localeCompare(b.name));
+            }
+
+            loadMarketingProducts() {
+                return JSON.parse(localStorage.getItem('marketing_products')) || [];
+            }
+
+            saveMarketingProducts() {
+                // ترتيب المنتجات أبجدياً قبل الحفظ
+                const sortedProducts = this.marketingProducts.sort((a, b) => a.name.localeCompare(b.name));
+                localStorage.setItem('marketing_products', JSON.stringify(sortedProducts));
+            }
+
+            getSectionName(section) {
+                const names = {
+                    'electricity': 'Électricité',
+                    'peinture': 'Peinture',
+                    'plomberie': 'Plomberie', 
+                    'quincaillerie': 'Quincaillerie',
+                    'marcottage': 'Marcottage'
+                };
+                return names[section] || section;
+            }
+
+            // إضافة منتج جديد
+            addProduct(section) {
+                const nameInput = document.getElementById(`${section}Name`);
+                const buyPriceInput = document.getElementById(`${section}BuyPrice`);
+                const sellPriceInput = document.getElementById(`${section}SellPrice`);
+                const quantityInput = document.getElementById(`${section}Quantity`);
+
+                const name = nameInput.value.trim();
+                const buyPrice = parseFloat(buyPriceInput.value);
+                const sellPrice = parseFloat(sellPriceInput.value);
+                const quantity = parseInt(quantityInput.value);
+
+                // إزالة أي أخطاء سابقة
+                this.clearErrors([nameInput, buyPriceInput, sellPriceInput, quantityInput]);
+
+                let hasError = false;
+
+                if (!name) {
+                    this.showError(nameInput, 'Veuillez entrer le nom du produit');
+                    hasError = true;
+                }
+
+                if (isNaN(buyPrice) || buyPrice <= 0) {
+                    this.showError(buyPriceInput, 'Veuillez entrer un prix d\'achat valide');
+                    hasError = true;
+                }
+
+                if (isNaN(sellPrice) || sellPrice <= 0) {
+                    this.showError(sellPriceInput, 'Veuillez entrer un prix de vente valide');
+                    hasError = true;
+                }
+
+                if (isNaN(quantity) || quantity <= 0) {
+                    this.showError(quantityInput, 'Veuillez entrer une quantité valide');
+                    hasError = true;
+                }
+
+                if (hasError) {
+                    return;
+                }
+
+                const products = this.loadSectionProducts(section);
+                const newProduct = {
+                    id: Date.now(),
+                    name,
+                    buyPrice,
+                    sellPrice,
+                    quantity,
+                    section: section
+                };
+
+                products.push(newProduct);
+                this.saveSectionProducts(section, products);
+                
+                this.renderSection(section);
+                this.renderAllProducts();
+                this.updateSummary();
+                this.clearForm(section);
+                
+                // إظهار رسالة نجاح
+                this.showSuccess('Produit ajouté avec succès!');
+            }
+
+            // إضافة منتج للتسويق
+            addMarketingProduct() {
+                const nameInput = document.getElementById('marcottageName');
+                const quantityInput = document.getElementById('marcottageQuantity');
+                const priceInput = document.getElementById('marcottagePrice');
+
+                const name = nameInput.value.trim();
+                const quantity = quantityInput.value ? parseInt(quantityInput.value) : null;
+                const price = priceInput.value ? parseFloat(priceInput.value) : null;
+
+                // إزالة أي أخطاء سابقة
+                this.clearErrors([nameInput]);
+
+                let hasError = false;
+
+                if (!name) {
+                    this.showError(nameInput, 'Veuillez entrer le nom du produit');
+                    hasError = true;
+                }
+
+                if (hasError) {
+                    return;
+                }
+
+                const newProduct = {
+                    id: Date.now(),
+                    name,
+                    quantity: quantity,
+                    price: price,
+                    timestamp: new Date().toLocaleString('fr-FR')
+                };
+
+                this.marketingProducts.push(newProduct);
+                this.saveMarketingProducts();
+                this.renderMarketingSection();
+                this.clearMarketingForm();
+                
+                this.showSuccess('Produit ajouté au marketing avec succès!');
+            }
+
+            // نسخ منتج للتسويق (إضافة مباشرة بدون تأكيد)
+            copyToMarketing(productId, section) {
+                const products = this.loadSectionProducts(section);
+                const product = products.find(p => p.id === productId);
+                
+                if (product) {
+                    const newProduct = {
+                        id: Date.now(),
+                        name: product.name,
+                        quantity: null, // كمية فارغة
+                        price: null, // سعر فارغ
+                        originalSection: section,
+                        timestamp: new Date().toLocaleString('fr-FR')
+                    };
+
+                    this.marketingProducts.push(newProduct);
+                    this.saveMarketingProducts();
+                    this.renderMarketingSection();
+                    
+                    // إظهار رسالة نجاح صغيرة بدون تأكيد
+                    this.showSuccessMessage(`تمت إضافة "${product.name}" إلى التسويق`);
+                }
+            }
+
+            // تعديل منتج
+            editProduct(productId, section, field, value) {
+                const products = this.loadSectionProducts(section);
+                const product = products.find(p => p.id === productId);
+                
+                if (product) {
+                    if (field === 'name') {
+                        product.name = value;
+                    } else if (field === 'buyPrice') {
+                        product.buyPrice = parseFloat(value);
+                    } else if (field === 'sellPrice') {
+                        product.sellPrice = parseFloat(value);
+                    } else if (field === 'quantity') {
+                        product.quantity = parseInt(value);
+                    }
+
+                    this.saveSectionProducts(section, products);
+                    this.renderSection(section);
+                    this.renderAllProducts();
+                    this.updateSummary();
+                    
+                    this.showSuccess('Produit modifié avec succès!');
+                }
+            }
+
+            // حذف منتج مع تأكيد
+            deleteProduct(productId, section) {
+                this.showConfirm('Êtes-vous sûr de vouloir supprimer ce produit?', () => {
+                    const products = this.loadSectionProducts(section);
+                    const updatedProducts = products.filter(p => p.id !== productId);
+                    
+                    this.saveSectionProducts(section, updatedProducts);
+                    this.renderSection(section);
+                    this.renderAllProducts();
+                    this.updateSummary();
+                    
+                    this.showSuccess('Produit supprimé avec succès!');
+                });
+            }
+
+            // حذف منتج من التسويق
+            deleteMarketingProduct(productId) {
+                this.showConfirm('Êtes-vous sûr de vouloir supprimer ce produit du marketing?', () => {
+                    this.marketingProducts = this.marketingProducts.filter(p => p.id !== productId);
+                    this.saveMarketingProducts();
+                    this.renderMarketingSection();
+                    
+                    this.showSuccess('Produit supprimé du marketing avec succès!');
+                });
+            }
+
+            // مسح كل قائمة التسويق
+            clearMarketingList() {
+                this.showConfirm('Êtes-vous sûr de vouloir effacer toute la liste de marketing?', () => {
+                    this.marketingProducts = [];
+                    this.saveMarketingProducts();
+                    this.renderMarketingSection();
+                    
+                    this.showSuccess('Liste de marketing effacée avec succès!');
+                });
+            }
+
+            // إظهار خطأ في الحقل
+            showError(inputElement, message) {
+                inputElement.classList.add('error-input');
+                // يمكن إضافة رسالة الخطأ إذا أردت
+            }
+
+            // إزالة الأخطاء من الحقول
+            clearErrors(inputs) {
+                inputs.forEach(input => {
+                    input.classList.remove('error-input');
+                });
+            }
+
+            // إظهار رسالة نجاح
+            showSuccess(message) {
+                // يمكن استخدام Toast notification هنا
+                console.log('✅ ' + message);
+            }
+
+            // إظهار رسالة نجاح صغيرة
+            showSuccessMessage(message) {
+                const successDiv = document.createElement('div');
+                successDiv.className = 'success-message';
+                successDiv.innerHTML = `
+                    <i class="fas fa-check-circle"></i>
+                    <span>${message}</span>
+                `;
+                document.body.appendChild(successDiv);
+                
+                // إزالة الرسالة بعد 3 ثوانٍ
+                setTimeout(() => {
+                    successDiv.remove();
+                }, 3000);
+            }
+
+            // إظهار تأكيد
+            showConfirm(message, callback) {
+                this.confirmCallback = callback;
+                document.getElementById('confirmMessage').textContent = message;
+                document.getElementById('confirmModal').style.display = 'flex';
+            }
+
+            // مسح النموذج
+            clearForm(section) {
+                document.getElementById(`${section}Name`).value = '';
+                document.getElementById(`${section}BuyPrice`).value = '';
+                document.getElementById(`${section}SellPrice`).value = '';
+                document.getElementById(`${section}Quantity`).value = '';
+                document.getElementById(`${section}Name`).focus();
+            }
+
+            // مسح نموذج التسويق
+            clearMarketingForm() {
+                document.getElementById('marcottageName').value = '';
+                document.getElementById('marcottageQuantity').value = '';
+                document.getElementById('marcottagePrice').value = '';
+                document.getElementById('marcottageName').focus();
+            }
+
+            // تنسيق السعر
+            formatPrice(price) {
+                if (price === null || price === undefined) return '';
+                // عرض السعر بصيغة 00.00
+                return parseFloat(price).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+            }
+
+            // عرض قسم
+            renderSection(section) {
+                const products = this.loadSectionProducts(section);
+                const tbody = document.getElementById(`${section}Table`);
+                
+                if (!tbody) return;
+
+                tbody.innerHTML = '';
+
+                let totalBuy = 0;
+                let totalSell = 0;
+                let totalQuantity = 0;
+
+                products.forEach((product, index) => {
+                    totalBuy += product.buyPrice * product.quantity;
+                    totalSell += product.sellPrice * product.quantity;
+                    totalQuantity += product.quantity;
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>
+                            <input type="text" 
+                                   class="editable" 
+                                   value="${product.name}" 
+                                   onchange="app.editProduct(${product.id}, '${section}', 'name', this.value)"
+                                   style="width: 100%; border: none; background: transparent;">
+                        </td>
+                        <td>
+                            <input type="number" 
+                                   class="editable" 
+                                   value="${product.buyPrice}" 
+                                   step="0.01"
+                                   onchange="app.editProduct(${product.id}, '${section}', 'buyPrice', this.value)"
+                                   style="width: 100%; border: none; background: transparent;">
+                        </td>
+                        <td>
+                            <input type="number" 
+                                   class="editable" 
+                                   value="${product.sellPrice}" 
+                                   step="0.01"
+                                   onchange="app.editProduct(${product.id}, '${section}', 'sellPrice', this.value)"
+                                   style="width: 100%; border: none; background: transparent;">
+                        </td>
+                        <td>
+                            <input type="number" 
+                                   class="editable" 
+                                   value="${product.quantity}" 
+                                   onchange="app.editProduct(${product.id}, '${section}', 'quantity', this.value)"
+                                   style="width: 100%; border: none; background: transparent;">
+                        </td>
+                        <td>
+                            <button class="btn-action btn-copy" onclick="app.copyToMarketing(${product.id}, '${section}')" title="Copier au marketing">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            <button class="btn-action btn-delete" onclick="app.deleteProduct(${product.id}, '${section}')" title="Supprimer">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                // إضافة صف المجاميع
+                if (products.length > 0) {
+                    const totalsRow = document.createElement('tr');
+                    totalsRow.className = 'section-totals';
+                    totalsRow.innerHTML = `
+                        <td colspan="2"><strong>Total:</strong></td>
+                        <td><strong>${this.formatPrice(totalBuy)} DZD</strong></td>
+                        <td><strong>${this.formatPrice(totalSell)} DZD</strong></td>
+                        <td><strong>${totalQuantity.toLocaleString()}</strong></td>
+                        <td></td>
+                    `;
+                    tbody.appendChild(totalsRow);
+                }
+            }
+
+            // عرض جميع الأقسام
+            renderAllSections() {
+                this.sections.forEach(section => {
+                    this.renderSection(section);
+                });
+            }
+
+            // عرض جميع المنتجات
+            renderAllProducts() {
+                this.loadAllProducts();
+                const tbody = document.getElementById('allProductsTable');
+                
+                if (!tbody) return;
+
+                tbody.innerHTML = '';
+
+                let totalProducts = 0;
+                let totalValue = 0;
+
+                this.allProducts.forEach((product, index) => {
+                    totalProducts += product.quantity;
+                    totalValue += product.sellPrice * product.quantity;
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${this.getSectionName(product.section)}</td>
+                        <td>${product.name}</td>
+                        <td>${this.formatPrice(product.buyPrice)}</td>
+                        <td>${this.formatPrice(product.sellPrice)}</td>
+                        <td>${product.quantity}</td>
+                        <td>
+                            <button class="btn-action btn-copy" onclick="app.copyToMarketing(${product.id}, '${product.section}')" title="Copier au marketing">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                // إضافة صف المجاميع
+                if (this.allProducts.length > 0) {
+                    const totalsRow = document.createElement('tr');
+                    totalsRow.className = 'global-totals';
+                    totalsRow.innerHTML = `
+                        <td colspan="3"><strong>Total Global:</strong></td>
+                        <td></td>
+                        <td><strong>${this.formatPrice(totalValue)} DZD</strong></td>
+                        <td><strong>${totalProducts.toLocaleString()}</strong></td>
+                        <td></td>
+                    `;
+                    tbody.appendChild(totalsRow);
+                }
+            }
+
+            // عرض قسم التسويق
+            renderMarketingSection() {
+                const tbody = document.getElementById('marcottageTable');
+                
+                if (!tbody) return;
+
+                tbody.innerHTML = '';
+
+                let totalQuantity = 0;
+                let totalValue = 0;
+
+                // ترتيب المنتجات أبجدياً
+                const sortedProducts = [...this.marketingProducts].sort((a, b) => a.name.localeCompare(b.name));
+
+                sortedProducts.forEach((product, index) => {
+                    const quantity = product.quantity || 0;
+                    const price = product.price || 0;
+                    const amount = quantity * price;
+                    
+                    totalQuantity += quantity;
+                    totalValue += amount;
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>
+                            <input type="text" 
+                                   class="editable" 
+                                   value="${product.name}" 
+                                   onchange="app.editMarketingProduct(${product.id}, 'name', this.value)"
+                                   style="width: 100%; border: none; background: transparent;">
+                        </td>
+                        <td>
+                            <input type="number" 
+                                   class="editable" 
+                                   value="${product.quantity === null ? '' : product.quantity}" 
+                                   placeholder=""
+                                   onchange="app.editMarketingProduct(${product.id}, 'quantity', this.value)"
+                                   style="width: 100%; border: none; background: transparent;">
+                        </td>
+                        <td>
+                            <input type="number" 
+                                   class="editable" 
+                                   value="${product.price === null ? '' : product.price}" 
+                                   step="0.01"
+                                   placeholder=""
+                                   onchange="app.editMarketingProduct(${product.id}, 'price', this.value)"
+                                   style="width: 100%; border: none; background: transparent;">
+                        </td>
+                        <td>
+                            <button class="btn-action btn-delete" onclick="app.deleteMarketingProduct(${product.id})" title="Supprimer">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                // إضافة صف المجاميع
+                if (this.marketingProducts.length > 0) {
+                    const totalsRow = document.createElement('tr');
+                    totalsRow.className = 'marketing-totals';
+                    totalsRow.innerHTML = `
+                        <td colspan="2"><strong>Total:</strong></td>
+                        <td><strong>${totalQuantity.toLocaleString()}</strong></td>
+                        <td><strong>${this.formatPrice(totalValue)} DZD</strong></td>
+                        <td></td>
+                    `;
+                    tbody.appendChild(totalsRow);
+                }
+            }
+
+            // تعديل منتج التسويق
+            editMarketingProduct(productId, field, value) {
+                const product = this.marketingProducts.find(p => p.id === productId);
+                
+                if (product) {
+                    if (field === 'name') {
+                        product.name = value;
+                    } else if (field === 'quantity') {
+                        product.quantity = value === '' ? null : parseInt(value);
+                    } else if (field === 'price') {
+                        product.price = value === '' ? null : parseFloat(value);
+                    }
+
+                    this.saveMarketingProducts();
+                    this.renderMarketingSection();
+                    
+                    this.showSuccess('Produit marketing modifié avec succès!');
+                }
+            }
+
+            // تحديث الملخص
+            updateSummary() {
+                let totalProducts = 0;
+                let totalValue = 0;
+
+                this.allProducts.forEach(product => {
+                    totalProducts += product.quantity;
+                    totalValue += product.sellPrice * product.quantity;
+                });
+
+                document.getElementById('totalProducts').textContent = totalProducts.toLocaleString();
+                document.getElementById('totalValue').textContent = this.formatPrice(totalValue) + ' DZD';
+                document.getElementById('totalSections').textContent = this.sections.length;
+            }
+
+            // إعداد مستمعي الأحداث
+            setupEventListeners() {
+                // البحث العام
+                document.getElementById('globalSearch').addEventListener('input', (e) => {
+                    this.filterProducts(e.target.value);
+                });
+
+                // البحث في الأقسام
+                this.sections.forEach(section => {
+                    const searchInput = document.getElementById(`search${section.charAt(0).toUpperCase() + section.slice(1)}`);
+                    if (searchInput) {
+                        searchInput.addEventListener('input', (e) => {
+                            this.filterSection(section, e.target.value);
+                        });
+                    }
+                });
+
+                // تأكيد الأزرار
+                document.getElementById('confirmYes').addEventListener('click', () => {
+                    if (this.confirmCallback) {
+                        this.confirmCallback();
+                    }
+                    document.getElementById('confirmModal').style.display = 'none';
+                });
+
+                document.getElementById('confirmNo').addEventListener('click', () => {
+                    document.getElementById('confirmModal').style.display = 'none';
+                });
+            }
+
+            // تصفية المنتجات
+            filterProducts(searchTerm) {
+                const rows = document.querySelectorAll('#allProductsTable tr');
+                const term = searchTerm.toLowerCase();
+                
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    if (text.includes(term)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            }
+
+            // تصفية القسم
+            filterSection(section, searchTerm) {
+                const rows = document.querySelectorAll(`#${section}Table tr`);
+                const term = searchTerm.toLowerCase();
+                
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    if (text.includes(term)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            }
+
+            // تسجيل الدخول
+            login() {
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+
+                if (!email || !password) {
+                    this.showError(document.getElementById('loginEmail'), 'Veuillez entrer un email et un mot de passe');
+                    this.showError(document.getElementById('loginPassword'), 'Veuillez entrer un email et un mot de passe');
+                    return;
+                }
+
+                const user = this.users.find(u => u.email === email && u.password === password);
+                if (user) {
+                    this.currentUser = {
+                        name: user.name,
+                        email: user.email,
+                        loginTime: new Date().toISOString()
+                    };
+                    
+                    this.saveCurrentUser(this.currentUser);
+                    this.displayUserInfo();
+                    this.checkAuth();
+                    this.showSuccess('Connexion réussie!');
+                } else {
+                    this.showError(document.getElementById('loginEmail'), 'Email ou mot de passe incorrect');
+                    this.showError(document.getElementById('loginPassword'), 'Email ou mot de passe incorrect');
+                }
+            }
+
+            // إنشاء حساب
+            register() {
+                const name = document.getElementById('registerName').value;
+                const email = document.getElementById('registerEmail').value;
+                const password = document.getElementById('registerPassword').value;
+                const confirmPassword = document.getElementById('registerConfirmPassword').value;
+
+                // إزالة أي أخطاء سابقة
+                this.clearErrors([
+                    document.getElementById('registerName'),
+                    document.getElementById('registerEmail'),
+                    document.getElementById('registerPassword'),
+                    document.getElementById('registerConfirmPassword')
+                ]);
+
+                let hasError = false;
+
+                if (!name) {
+                    this.showError(document.getElementById('registerName'), 'Veuillez entrer votre nom complet');
+                    hasError = true;
+                }
+
+                if (!email) {
+                    this.showError(document.getElementById('registerEmail'), 'Veuillez entrer votre email');
+                    hasError = true;
+                }
+
+                if (!password) {
+                    this.showError(document.getElementById('registerPassword'), 'Veuillez créer un mot de passe');
+                    hasError = true;
+                }
+
+                if (password !== confirmPassword) {
+                    this.showError(document.getElementById('registerConfirmPassword'), 'Les mots de passe ne correspondent pas');
+                    hasError = true;
+                }
+
+                if (hasError) {
+                    return;
+                }
+
+                // التحقق من عدم وجود حساب بنفس البريد الإلكتروني
+                if (this.users.find(u => u.email === email)) {
+                    this.showError(document.getElementById('registerEmail'), 'Cet email est déjà utilisé');
+                    return;
+                }
+
+                // إنشاء حساب جديد
+                const newUser = {
+                    id: Date.now(),
+                    name,
+                    email,
+                    password,
+                    createdAt: new Date().toISOString()
+                };
+
+                this.users.push(newUser);
+                this.saveUsers();
+
+                // تسجيل الدخول تلقائياً
+                this.currentUser = {
+                    name: newUser.name,
+                    email: newUser.email,
+                    loginTime: new Date().toISOString()
+                };
+                
+                this.saveCurrentUser(this.currentUser);
+                this.displayUserInfo();
+                this.checkAuth();
+                this.showSuccess('Compte créé avec succès!');
+            }
+
+            // تسجيل الدخول بـ Google
+            loginWithGoogle() {
+                // محاكاة تسجيل الدخول بـ Google
+                this.currentUser = {
+                    name: 'Utilisateur Google',
+                    email: 'google.user@example.com',
+                    picture: '',
+                    loginTime: new Date().toISOString()
+                };
+                
+                this.saveCurrentUser(this.currentUser);
+                this.displayUserInfo();
+                this.checkAuth();
+                this.showSuccess('Connexion Google réussie!');
+            }
+
+            // تسجيل الدخول بـ Facebook
+            loginWithFacebook() {
+                // محاكاة تسجيل الدخول بـ Facebook
+                this.currentUser = {
+                    name: 'Utilisateur Facebook',
+                    email: 'facebook.user@example.com',
+                    picture: '',
+                    loginTime: new Date().toISOString()
+                };
+                
+                this.saveCurrentUser(this.currentUser);
+                this.displayUserInfo();
+                this.checkAuth();
+                this.showSuccess('Connexion Facebook réussie!');
+            }
+
+            // تسجيل الخروج
+            logout() {
+                this.showConfirm('Voulez-vous vous déconnecter?', () => {
+                    this.currentUser = { name: 'Visiteur' };
+                    this.saveCurrentUser(this.currentUser);
+                    this.displayUserInfo();
+                    this.checkAuth();
+                    this.showSuccess('Déconnexion réussie');
+                });
+            }
+        }
+
+        // ===== دوال مساعدة =====
+        function printInvoice(section) {
+            // إظهار رأس الفاتورة وتحديث التاريخ
+            const activeTab = document.getElementById(section);
+            const invoiceHeader = activeTab.querySelector('.invoice-header');
+            const invoiceDate = activeTab.querySelector('.invoice-date');
+            
+            invoiceHeader.style.display = 'block';
+            invoiceDate.textContent = new Date().toLocaleDateString('fr-FR');
+            
+            // إخفاء أعمدة الإجراءات مؤقتاً
+            const table = activeTab.querySelector('table');
+            if (table) {
+                const rows = table.getElementsByTagName('tr');
+                
+                for (let i = 0; i < rows.length; i++) {
+                    const cells = rows[i].getElementsByTagName('td');
+                    // إخفاء العمود الأخير (الإجراءات)
+                    if (cells.length > 0 && rows[i].cells.length > 1) {
+                        cells[cells.length - 1].style.display = 'none';
+                    }
+                    
+                    // تحويل الحقول القابلة للتعديل إلى نص عادي للطباعة
+                    const inputs = rows[i].querySelectorAll('input[type="text"], input[type="number"]');
+                    inputs.forEach(input => {
+                        const value = input.value || '';
+                        const textNode = document.createTextNode(value);
+                        input.parentNode.replaceChild(textNode, input);
+                    });
+                }
+
+                // إخفاء رأس عمود الإجراءات
+                const headerCells = table.querySelectorAll('th');
+                if (headerCells.length > 0) {
+                    headerCells[headerCells.length - 1].style.display = 'none';
+                }
+            }
+            
+            // الانتظار قليلاً لضمان تحميل التنسيقات ثم الطباعة
+            setTimeout(() => {
+                // ✅ **التأكد من ظهور صفوف المجاميع**
+                const totalRows = activeTab.querySelectorAll('.marketing-totals, .section-totals, .global-totals');
+                totalRows.forEach(row => {
+                    row.style.display = 'table-row';
+                    row.style.visibility = 'visible';
+                });
+                
+                window.print();
+                
+                // إعادة تعيين التغييرات بعد الطباعة
+                setTimeout(() => {
+                    invoiceHeader.style.display = 'none';
+                    location.reload(); // إعادة تحميل الصفحة لاستعادة الوظائف
+                }, 500);
+            }, 100);
+        }
+
+        function confirmClearMarketing() {
+            app.clearMarketingList();
+        }
+
+        // ===== تهيئة التطبيق =====
+        let app;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Initialisation de l\'application...');
+            app = new InventoryApp();
+            app.init();
+            
+            // جعل الدوال متاحة globally
+            window.showTab = showTab;
+            window.showLoginForm = showLoginForm;
+            window.printInvoice = printInvoice;
+            window.filterProducts = () => app.filterProducts();
+            window.filterSection = (section) => app.filterSection(section);
+            window.addProduct = (section) => app.addProduct(section);
+            window.addMarketingProduct = () => app.addMarketingProduct();
+            window.logout = () => app.logout();
+            window.login = () => app.login();
+            window.register = () => app.register();
+            window.loginWithGoogle = () => app.loginWithGoogle();
+            window.loginWithFacebook = () => app.loginWithFacebook();
+            window.handleEnter = handleEnter;
+            window.confirmClearMarketing = confirmClearMarketing;
+            window.app = app;
+            
+            console.log('Application prête à l\'utilisation');
+        });
+    </script>
+</body>
+</html>
